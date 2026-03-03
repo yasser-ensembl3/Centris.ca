@@ -1,0 +1,470 @@
+{
+  "name": "Scraping centris.ca",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{ $json.Links }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "8773f111-a4d6-4c8d-acc3-be1717a2f3b0",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "Titre",
+              "cssSelector": "[data-id=\"PageTitle\"]"
+            },
+            {
+              "key": "Address",
+              "cssSelector": "[itemprop=\"address\"]"
+            },
+            {
+              "key": "Price",
+              "cssSelector": "#BuyPrice"
+            },
+            {
+              "key": "Caractéristiques",
+              "cssSelector": ".row.teaser > div[class*=\"col-\"]",
+              "returnArray": true
+            },
+            {
+              "key": "Détails",
+              "cssSelector": ".carac-container",
+              "returnArray": true
+            },
+            {
+              "key": "Evaluation financière",
+              "cssSelector": ".financial-details-table:not([style*=\"display: none\"]) table",
+              "returnArray": true
+            },
+            {
+              "key": "image",
+              "cssSelector": "script:contains('window.MosaicPhotoUrls')",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "ec7bce2b-e885-4d3a-859a-9f886f5b95cd",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "23c58fe7-31b1-80b9-a8d6-faedf0b6bb8c",
+          "mode": "list",
+          "cachedResultName": "Propriétés Immobilières",
+          "cachedResultUrl": "https://www.notion.so/23c58fe731b180b9a8d6faedf0b6bb8c"
+        },
+        "title": "Propriétés Immobilières",
+        "simple": false,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Titre|title",
+              "title": "={{ $json.Titre }}"
+            },
+            {
+              "key": "Adresse|rich_text",
+              "textContent": "={{ $json.Address }}"
+            },
+            {
+              "key": "Prix|rich_text",
+              "textContent": "={{ $json.Price }}"
+            },
+            {
+              "key": "Caractéristique|rich_text",
+              "textContent": "=- {{ $json['Caractéristiques'][0] }}\n- {{ $json['Caractéristiques'][1] }}\n- {{ $json['Caractéristiques'][2] }}\n- {{ $json['Caractéristiques'][3] }}"
+            },
+            {
+              "key": "Détails|rich_text",
+              "textContent": "=- {{ $json['Détails'][0].replace('\\n', ' ') }}\n- {{ $json['Détails'][1].replace('\\n', ' ') }}\n- {{ $json['Détails'][2].replace('\\n', ' ') }}\n- {{ $json['Détails'][4].replace('\\n', ' ') }}\n- {{ $json['Détails'][5].replace('\\n', ' ') }}"
+            },
+            {
+              "key": "Évaluation municipale|rich_text",
+              "textContent": "=- {{ $json['Evaluation financière'][0].replace(/(\\$)\\s+/g, '$\\n').replace(/(\\))\\s+(Terrain)/g, '$1\\n$2') }}\n- {{ $json['Evaluation financière'][1].replace(/(\\$)\\s+/g, '$\\n').replace(/(\\))\\s+(Terrain)/g, '$1\\n$2') }}"
+            },
+            {
+              "key": "Image|url",
+              "urlValue": "={{ $json.image }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        -224
+      ],
+      "id": "fb1e634a-4f7c-4840-b749-f25d34e9b225",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "fTiXzFBLm42c8eud",
+          "name": "Notion account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        688,
+        0
+      ],
+      "id": "84da9c1c-dee4-43b4-ae3b-fc45ad057643",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        0
+      ],
+      "id": "bd44f401-33da-49af-9296-b202b8cf4051",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Iamdu7hiQg3W7ExwxN-9dLhGJYYqWE4Q_LAMfbdSx1E",
+          "mode": "list",
+          "cachedResultName": "Centris.ca",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Iamdu7hiQg3W7ExwxN-9dLhGJYYqWE4Q_LAMfbdSx1E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Commerciale",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Iamdu7hiQg3W7ExwxN-9dLhGJYYqWE4Q_LAMfbdSx1E/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Links": "={{ $('Get row(s) in sheet').item.json.Links }}",
+            "Titre": "={{ $json.Titre }}",
+            "Addresse": "={{ $json.Address }}",
+            "Prix": "={{ $json.Price }}",
+            "Détails": "={{ $json['Détails'][0].replace('\\n', ' ') }}\n{{ $json['Détails'][1].replace('\\n', ' ') }}\n{{ $json['Détails'][2].replace('\\n', ' ') }}\n{{ $json['Détails'][4].replace('\\n', ' ') }}\n{{ $json['Détails'][5].replace('\\n', ' ') }}\n{{ $json['Détails'][6].replace('\\n', ' ') }}\n{{ $json['Détails'][7].replace('\\n', ' ') }}\n{{ $json['Détails'][8].replace('\\n', ' ') }}",
+            "Evaluation municipale": "={{ $json['Evaluation financière'][0].replace(/(\\$)\\s+/g, '$\\n').replace(/(\\))\\s+(Terrain)/g, '$1\\n$2') }} \n\n{{ $json['Evaluation financière'][1].replace(/(\\$)\\s+/g, '$\\n').replace(/(\\))\\s+(Terrain)/g, '$1\\n$2') }}",
+            "Images": "={{ $json.image[0] }}\n{{ $json.image[1] }}\n{{ $json.image[2] }}\n{{ $json.image[3] }}\n{{ $json.image[4] }}\n{{ $json.image[5] }}\n{{ $json.image[6] }}\n{{ $json.image[7] }}\n{{ $json.image[8] }}\n{{ $json.image[9] }}\n{{ $json.image[10] }}\n{{ $json.image[11] }}\n{{ $json.image[12] }}\n{{ $json.image[13] }}\n{{ $json.image[14] }}\n{{ $json.image[15] }}\n{{ $json.image[16] }}\n{{ $json.image[17] }}\n{{ $json.image[18] }}\n{{ $json.image[19] }}",
+            "Statut": "OK"
+          },
+          "matchingColumns": [
+            "Links"
+          ],
+          "schema": [
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Links",
+              "displayName": "Links",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Titre",
+              "displayName": "Titre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Addresse",
+              "displayName": "Addresse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Prix",
+              "displayName": "Prix",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Détails",
+              "displayName": "Détails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Evaluation municipale",
+              "displayName": "Evaluation municipale",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Images",
+              "displayName": "Images",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Statut",
+              "displayName": "Statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "e008e56b-ea5a-4518-ae2d-d6c2e0f32f3f",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "l2Gpa5WQj7pqsVZF",
+          "name": "yasser@ensembl3.xyz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Iamdu7hiQg3W7ExwxN-9dLhGJYYqWE4Q_LAMfbdSx1E",
+          "mode": "list",
+          "cachedResultName": "Centris.ca",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Iamdu7hiQg3W7ExwxN-9dLhGJYYqWE4Q_LAMfbdSx1E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Commerciale",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Iamdu7hiQg3W7ExwxN-9dLhGJYYqWE4Q_LAMfbdSx1E/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Statut"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        480,
+        0
+      ],
+      "id": "d59f4bcc-9d2e-4834-8d3f-4436802bec79",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "l2Gpa5WQj7pqsVZF",
+          "name": "yasser@ensembl3.xyz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        896,
+        0
+      ],
+      "id": "3aef6439-c43c-43ed-abe8-417c4925db96",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Récupérer les données\nconst data = $input.first().json;\n\n// Traiter le champ image\nconst imageScript = data.image[0]; // Premier élément de l'array\n\n// Extraire l'array avec regex\nconst match = imageScript.match(/window\\.MosaicPhotoUrls\\s*=\\s*(\\[.*?\\]);/);\n\nlet imageUrls = [];\nif (match) {\n  try {\n    // Parser l'array JavaScript\n    imageUrls = JSON.parse(match[1]);\n  } catch (error) {\n    console.log('Erreur parsing JSON:', error);\n    imageUrls = [];\n  }\n}\n\n// Retourner les données avec les images nettoyées\nreturn [{\n  json: {\n    ...data, // Garder tous les autres champs\n    image: imageUrls // Remplacer par l'array propre\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        0
+      ],
+      "id": "b199893e-2522-48c2-9d57-38dae02d7bd7",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "366fe6d8-4a5f-4694-9374-ee5546e137ac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "be9652f5146998cf8c54e1310e4e0f2f6fc23fd19c8a6411f1a858717a223af0"
+  },
+  "id": "PBiej6Q3ZPqW2JBd",
+  "tags": []
+}
